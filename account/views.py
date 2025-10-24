@@ -9,7 +9,6 @@ from django.urls import reverse_lazy
 from django.views import generic
 from .forms import CustomUserCreationForm
 from .token import account_activation_token
-from django.contrib.auth import login
 from django.contrib import messages
 
 # Create your views here.
