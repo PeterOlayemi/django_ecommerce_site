@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Your Cart</h2>
+
+{% if items %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+
+            <td>₦{{ item.product.price }}</td>
+
+            <!-- Quantity Update Form -->
+            <td>
+                <form action="{% url 'update_cart_quantity' item.product.id %}" method="POST" style="display:flex; gap:5px;">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" min="1" value="{{ item.quantity }}" style="width:60px;">
+                    <button type="submit">Update</button>
+                </form>
+            </td>
+
+            <td>₦{{ item.total_price }}</td>
+
+            <!-- Remove Button -->
+            <td>
+                <form action="{% url 'remove_from_cart' item.product.id %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" style="color:red;">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+
+    </tbody>
+</table>
+
+<hr>
+
+<h3>Grand Total: ₦{{ total }}</h3>
+
+<div style="margin-top:20px;">
+    <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg">
+        Proceed to Checkout
+    </a>
+</div>
+
+{% else %}
+<p>Your cart is empty.</p>
+{% endif %}
+
+{% endblock %}

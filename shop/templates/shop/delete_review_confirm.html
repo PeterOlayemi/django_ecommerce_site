@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Are you sure you want to delete your review?</h3>
+
+<form method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'product_detail' review.product.slug %}">Cancel</a>
+</form>
+
+{% endblock %}

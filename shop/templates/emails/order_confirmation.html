@@ -1,0 +1,27 @@
+<p>Hi {{ user.username }},</p>
+
+<p>Your payment was <strong>successful!</strong></p>
+
+<p>
+    <strong>Order ID:</strong> {{ order.order_id }}<br>
+    <strong>Total Amount:</strong> ₦{{ order.total_amount }}
+</p>
+
+<h3>Shipping Address:</h3>
+<p>
+    {{ order.street }} <br>
+    {{ order.city }}, {{ order.state }} <br>
+    {{ order.country }} <br>
+    <strong>Phone:</strong> {{ order.phone }}
+</p>
+
+<h3>Items:</h3>
+<ul>
+{% for item in items %}
+    <li>{{ item.product.name }} ({{ item.quantity }} x ₦{{ item.price }})</li>
+{% endfor %}
+</ul>
+
+<p>Your PDF receipt is attached.</p>
+
+<p>Thank you for shopping with us!</p>

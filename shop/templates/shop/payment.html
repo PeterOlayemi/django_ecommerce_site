@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Checkout</h2>
+
+<p>Amount: ₦{{ total }}</p>
+
+<form id="paymentForm">
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+    <button type="button" onclick="payWithPaystack()">Pay Now</button>
+</form>
+
+<script>
+function payWithPaystack() {
+    let handler = PaystackPop.setup({
+        key: "{{ paystack_public_key }}",
+        email: "{{ user.email }}",
+        amount: {{ total }} * 100,
+        currency: "NGN",
+        callback: function(response) {
+            window.location.href = "{% url 'verify_payment' order.id %}?reference=" + response.reference;
+        },
+        onClose: function() {
+            alert('Payment window closed.');
+        }
+    });
+    handler.openIframe();
+}
+</script>
+
+{% endblock %}

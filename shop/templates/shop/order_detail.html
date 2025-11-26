@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Order Details</h2>
+
+<p><strong>Order ID:</strong> {{ order.order_id }}</p>
+<p><strong>Status:</strong> {{ order.get_status_display }}</p>
+<p><strong>Placed On:</strong> {{ order.created_at|date:"Y-m-d H:i" }}</p>
+<p><strong>Total Amount:</strong> ₦{{ order.total_amount }}</p>
+
+<p>
+    <a href="{% url 'download_receipt' order.id %}" class="btn btn-primary">
+        Download Receipt (PDF)
+    </a>
+</p>
+
+<h3>Shipping Address</h3>
+<p>
+    {{ order.street }}<br>
+    {{ order.city }}, {{ order.state }}<br>
+    {{ order.country }}<br>
+    <strong>Phone:</strong> {{ order.phone }}
+</p>
+
+<hr>
+
+<h3>Items</h3>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>₦{{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>₦{{ item.total }}</td>
+            <td>
+                <a href="{% url 'add_review' item.product.id %}" class="btn btn-primary">
+                    Add Review
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

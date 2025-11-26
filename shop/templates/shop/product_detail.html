@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<h2>{{ product.name }}</h2>
+Category: 
+{% for cat in product.category.all %}
+    <a href="{% url 'shop_by_category' cat.slug %}">
+        {{ cat.name }},
+    </a>
+{% endfor %}
+
+<form action="{% url 'add_to_cart' product.id %}" method="POST">
+    {% csrf_token %}
+    <input type="number" name="quantity" value="1" min="1" required>
+    <button type="submit">Add to Cart</button>
+</form>
+
+{% if product.image %}
+    <img src="{{ product.image.url }}" alt="{{ product.name }}" width="300">
+{% else %}
+    <img src="{% static 'images/no-image.png' %}" alt="No Image" width="300">
+{% endif %}
+
+<p>{{ product.description }}</p>
+<p>Price: ₦{{ product.price }}</p>
+{% if product.stock > 0 %}
+    <p>Units Available: {{ product.stock }}</p>
+{% else %}
+    <p style="color:red;">Out of Stock</p>
+{% endif %}
+<p>Average Rating: {{ product.rating }} / 5</p>
+
+<hr>
+
+<h3>Customer Reviews ({{ review_count }})</h3>
+
+{% for r in reviews %}
+    <div>
+        <strong>{{ r.user.username }}</strong> — {{ r.rating }}★  
+        <p>{{ r.review }}</p>
+        {% if request.user == r.user %}
+            <a href="{% url 'update_review' r.id %}" class="btn btn-primary">
+                Edit Review
+            </a> \
+            <a href="{% url 'delete_review' r.id %}" class="btn btn-primary">
+                Delete Review
+            </a>
+        {% endif %}
+    </div>
+    <hr>
+{% empty %}
+    <p>No reviews yet.</p>
+{% endfor %}
+
+{% endblock %}

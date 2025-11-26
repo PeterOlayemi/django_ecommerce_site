@@ -10,6 +10,9 @@
     <header>
         <h1><a href="{% url 'home' %}">Cartify</a></h1>
         <nav>
+            <a href="{% url 'shop' %}">Shop</a> |
+            <a href="{% url 'cart' %}">Cart</a> |
+            <a href="{% url 'order_list' %}">Orders</a> |
             {% if user.is_authenticated %}
                 <span>Welcome, {{ user.username }}</span> |
                 <form method="post" action="{% url 'logout' %}">
@@ -20,6 +23,10 @@
                 <a href="{% url 'login' %}">Login</a> |
                 <a href="{% url 'signup' %}">Sign Up</a>
             {% endif %}
+            <form action="{% url 'search' %}" method="GET" style="display:inline;">
+                <input type="text" name="q" placeholder="Search products or categories" required>
+                <button type="submit">Search</button>
+            </form>
         </nav>
         <hr>
     </header>

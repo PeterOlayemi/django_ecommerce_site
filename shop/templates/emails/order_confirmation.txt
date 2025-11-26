@@ -1,0 +1,21 @@
+Hi {{ user.username }},
+
+Your payment was successful!
+
+Order ID: {{ order.order_id }}
+Total Amount: ₦{{ order.total_amount }}
+
+Shipping Address:
+{{ order.street }}
+{{ order.city }}, {{ order.state }}
+{{ order.country }}
+Phone: {{ order.phone }}
+
+Items:
+{% for item in items %}
+- {{ item.product.name }} ({{ item.quantity }} × ₦{{ item.price }})
+{% endfor %}
+
+Your PDF receipt is attached.
+
+Thank you for shopping with us!
