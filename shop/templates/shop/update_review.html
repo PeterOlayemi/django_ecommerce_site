@@ -1,11 +1,20 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Update Review — Cartify{% endblock %}
+
 {% block content %}
-<h3>Update Review for {{ product.name }}</h3>
+<div class="container" style="max-width:600px; margin-top:40px;">
 
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Submit Review</button>
-</form>
+    <h3 class="reveal" style="margin-bottom:24px; font-weight:700;">Update Review for {{ product.name }}</h3>
 
+    <form method="POST" class="reveal" style="display:flex; flex-direction:column; gap:16px; background: var(--panel); padding:24px; border-radius:var(--radius); border:1px solid var(--glass-border); box-shadow: var(--shadow);">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Submit Review</button>
+    </form>
+
+</div>
 {% endblock %}

@@ -1,34 +1,86 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout — Cartify{% endblock %}
 
 {% block content %}
-<h2>Checkout</h2>
 
-<h3>Order Summary</h3>
-<table>
-    <tr>
-        <th>Product</th>
-        <th>Qty</th>
-        <th>Subtotal</th>
-    </tr>
+<div class="reveal" style="
+    background: var(--panel);
+    padding: 28px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(255,255,255,0.04);
+    box-shadow: var(--shadow);
+">
 
-    {% for item in items %}
-    <tr>
-        <td>{{ item.product.name }}</td>
-        <td>{{ item.quantity }}</td>
-        <td>₦{{ item.subtotal|default:item.product.price|floatformat:2 }}</td>
-    </tr>
-    {% endfor %}
-</table>
+    <h2 style="margin-top:0; font-size:28px; font-weight:800;">Checkout</h2>
+    <p style="color:var(--muted); margin-top:-6px;">Review your items & complete your order</p>
 
-<h3>Total: ₦{{ total }}</h3>
+    <hr style="border-color: rgba(255,255,255,0.06); margin: 20px 0;">
 
-<hr>
+    <h3 style="font-size:20px;margin-bottom:12px;">Order Summary</h3>
 
-<form method="POST">
-    {% csrf_token %}
-    {{ form.as_p }}
+    <div style="
+        overflow-x:auto; 
+        border-radius: var(--radius);
+        border:1px solid rgba(255,255,255,0.04);
+    ">
+        <table style="width:100%; border-collapse:collapse;">
+            <thead style="background: rgba(255,255,255,0.03);">
+                <tr>
+                    <th style="text-align:left; padding:12px;">Product</th>
+                    <th style="padding:12px;">Qty</th>
+                    <th style="padding:12px;">Subtotal</th>
+                </tr>
+            </thead>
 
-    <button type="submit" class="btn btn-primary">Place Order</button>
-</form>
+            <tbody>
+                {% for item in items %}
+                <tr style="border-top:1px solid rgba(255,255,255,0.04);">
+                    <td style="padding:12px; font-weight:600;">
+                        {{ item.product.name }}
+                    </td>
+
+                    <td style="text-align:center; padding:12px;">
+                        {{ item.quantity }}
+                    </td>
+
+                    <td style="text-align:right; padding:12px; font-weight:700; color:rgb(var(--accent-1));">
+                        ₦{{ item.subtotal|default:item.product.price|floatformat:2 }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div style="
+        margin-top:20px; 
+        display:flex; 
+        justify-content:flex-end;
+        font-size:22px; 
+        font-weight:800;
+    ">
+        Total: <span style="margin-left:8px; color:rgb(var(--accent-3));">₦{{ total }}</span>
+    </div>
+
+    <hr style="border-color: rgba(255,255,255,0.06); margin: 24px 0;">
+
+    <h3 style="font-size:20px;margin-bottom:12px;">Billing Details</h3>
+
+    <form method="POST" class="reveal" style="margin-top:10px;">
+        {% csrf_token %}
+
+        <div style="display:grid; gap:18px; max-width:520px;">
+            {{ form.as_p }}
+        </div>
+
+        <button type="submit" class="btn btn-primary" 
+          style="margin-top:20px; width:100%; font-size:16px;">
+          Place Order
+        </button>
+    </form>
+
+</div>
 
 {% endblock %}

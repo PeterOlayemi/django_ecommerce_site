@@ -1,74 +1,94 @@
 {% extends "base.html" %}
+{% load static %}
+{% load custom_tags %}
+
+{% block title %}Search — Cartify{% endblock %}
+
 {% block content %}
 
-<h2>Search Results for "{{ query }}"</h2>
+<div class="container">
 
-<!-- Rating Filter -->
-<form method="GET" action="">
-    <input type="hidden" name="q" value="{{ query }}">
-    <label>Filter by Rating:</label>
-    <select name="rating" onchange="this.form.submit()">
-        <option value="">Any</option>
-        <option value="5" {% if rating_filter == "5" %}selected{% endif %}>5 ★</option>
-        <option value="4" {% if rating_filter == "4" %}selected{% endif %}>4+ ★</option>
-        <option value="3" {% if rating_filter == "3" %}selected{% endif %}>3+ ★</option>
-        <option value="2" {% if rating_filter == "2" %}selected{% endif %}>2+ ★</option>
-        <option value="1" {% if rating_filter == "1" %}selected{% endif %}>1+ ★</option>
-    </select>
-</form>
+    <h2 class="reveal" style="margin-bottom:20px;">Search Results for "{{ query }}"</h2>
 
-<hr>
+    <form method="GET" action="" class="reveal" style="margin-bottom:24px; display:flex; align-items:center; gap:12px;">
+        <input type="hidden" name="q" value="{{ query }}">
+        <label style="font-weight:600; color:var(--muted);">Filter by Rating:</label>
+        <select name="rating" onchange="this.form.submit()" 
+            style="
+                padding:8px 12px; 
+                border-radius:10px; 
+                background:rgba(20,20,20,0.95);
+                border:1px solid rgba(0,200,255,0.35);
+                color:white;
+                box-shadow:0 0 10px rgba(0,200,255,0.2);
+            ">
+            <option value="" style="background:#1a1a1a;">Any</option>
+            <option value="5" {% if rating_filter == "5" %}selected{% endif %} style="background:#1a1a1a;">5 ★</option>
+            <option value="4" {% if rating_filter == "4" %}selected{% endif %} style="background:#1a1a1a;">4+ ★</option>
+            <option value="3" {% if rating_filter == "3" %}selected{% endif %} style="background:#1a1a1a;">3+ ★</option>
+            <option value="2" {% if rating_filter == "2" %}selected{% endif %} style="background:#1a1a1a;">2+ ★</option>
+            <option value="1" {% if rating_filter == "1" %}selected{% endif %} style="background:#1a1a1a;">1+ ★</option>
+        </select>
+    </form>
 
-<!-- Categories -->
-<h3>Related Categories</h3>
-<ul>
-{% for cat in categories %}
-    <a href="{% url 'shop_by_category' cat.slug %}"><li>{{ cat.name }}</li></a>
-{% empty %}
-    <p>No related categories found.</p>
-{% endfor %}
-</ul>
+    <hr style="border-color:rgba(255,255,255,0.06); margin:24px 0;">
 
-<hr>
-
-<!-- Products -->
-<h3>Products</h3>
-
-{% if products %}
-    <div style="display:flex; flex-wrap:wrap; gap:20px;">
-        {% for product in products %}
-            <div style="border:1px solid #ddd; padding:15px; width:250px;">
-                <a href="{% url 'product_detail' product.slug %}">
-                    {% if product.image %}
-                        <img src="{{ product.image.url }}" width="200">
-                    {% endif %}
-                    <h4>{{ product.name }}</h4>
-                    <p>₦{{ product.price }}</p>
-                    <p>Rating: {{ product.rating }} ★</p>
-                </a>
-
-                <form method="POST" action="{% url 'add_to_cart' product.id %}">
-                    {% csrf_token %}
-                    <input type="number" name="quantity" value="1" min="1" style="width:60px;" required>
-                    <button type="submit">Add to Cart</button>
-                </form>
-            </div>
+    <h3 class="reveal" style="margin-bottom:12px;">Related Categories</h3>
+    <div class="reveal" style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+        {% for cat in categories %}
+            <a href="{% url 'shop_by_category' cat.slug %}" style="flex:1 1 150px; max-width:200px; text-decoration:none;">
+                <div class="product neon" style="padding:20px; border-radius:var(--radius); background:var(--panel); border:1px solid rgba(255,255,255,0.02); box-shadow:var(--shadow); text-align:center; transition: transform .28s var(--ease), box-shadow .28s var(--ease);">
+                    <h4 style="margin:0; font-weight:700;">{{ cat.name }}</h4>
+                </div>
+            </a>
+        {% empty %}
+            <p style="color:var(--muted);">No related categories found.</p>
         {% endfor %}
     </div>
-    
-    <div style="margin-top:20px;">
-        {% if products.has_previous %}
-            <a href="?q={{ query }}{% if rating %}&rating={{ rating_filter }}{% endif %}&page={{ products.previous_page_number }}">Previous</a>
-        {% endif %}
 
-        <span>Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+    <hr style="border-color:rgba(255,255,255,0.06); margin:24px 0;">
 
-        {% if products.has_next %}
-            <a href="?q={{ query }}{% if rating %}&rating={{ rating_filter }}{% endif %}&page={{ products.next_page_number }}">Next</a>
-        {% endif %}
-    </div>
-{% else %}
-    <p>No products found.</p>
-{% endif %}
+    <h3 class="reveal" style="margin-bottom:12px;">Products</h3>
 
-{% endblock %}
+    {% if products %}
+        <div class="reveal" style="display:flex; flex-wrap:wrap; gap:20px;">
+            {% for product in products %}
+                <div class="product neon" style="width:250px; padding:16px; border-radius:var(--radius); background:var(--panel); border:1px solid rgba(255,255,255,0.02); box-shadow:var(--shadow); transition: transform .28s var(--ease), box-shadow .28s var(--ease);">
+                    <a href="{% url 'product_detail' product.slug %}" style="text-decoration:none; color:inherit;">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+                        {% else %}
+                            <img src="{% static 'images/no-image.png' %}" alt="No Image" style="width:100%; height:200px; object-fit:cover; border-radius:12px;">
+                        {% endif %}
+                        <h4 style="margin:12px 0 6px;">{{ product.name }}</h4>
+                        <p style="font-weight:700;">₦{{ product.price }}</p>
+                        <p style="color:var(--muted)">Rating: {{ product.rating|star_rating }}</p>
+                    </a>
+
+                    <form method="POST" action="{% url 'add_to_cart' product.id %}" style="margin-top:12px; display:flex; gap:6px;">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="1" min="1" required style="width:60px; padding:6px 8px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.06); color:white;">
+                        <button type="submit" class="btn btn-primary" style="flex:1;">Add to Cart</button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="reveal" style="margin-top:24px; display:flex; justify-content:center; align-items:center; gap:12px;">
+            {% if products.has_previous %}
+                <a class="btn btn-ghost" href="?q={{ query }}{% if rating %}&rating={{ rating_filter }}{% endif %}&page={{ products.previous_page_number }}">Previous</a>
+            {% endif %}
+
+            <span style="color:var(--muted); font-weight:600;">Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+
+            {% if products.has_next %}
+                <a class="btn btn-ghost" href="?q={{ query }}{% if rating %}&rating={{ rating_filter }}{% endif %}&page={{ products.next_page_number }}">Next</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <p class="reveal" style="color:var(--muted);">No products found.</p>
+    {% endif %}
+
+</div>
+
+{% endblock content %}

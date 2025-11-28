@@ -1,8 +1,12 @@
 from django.shortcuts import render
-from django.views.generic import TemplateView
-from django.contrib.auth.mixins import LoginRequiredMixin
+
+from shop.models import Product
 
 # Create your views here.
 
-class HomeView(TemplateView):
-    template_name = 'core/home.html'
+def home(request):
+    trending = Product.objects.order_by('-rating')[:6]
+
+    return render(request, "core/home.html", {
+        "trending": trending,
+    })

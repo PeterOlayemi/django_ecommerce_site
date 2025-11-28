@@ -1,63 +1,131 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Your Cart — Cartify{% endblock %}
 
 {% block content %}
-<h2>Your Cart</h2>
 
-{% if items %}
-<table class="table">
-    <thead>
-        <tr>
-            <th>Product</th>
-            <th>Price</th>
-            <th>Quantity</th>
-            <th>Total</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
+<div class="reveal" style="
+    background: var(--panel);
+    border: 1px solid var(--glass-border);
+    padding: 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+">
 
+    <h2 style="margin-top:0;">Your Cart</h2>
+
+    {% if items %}
+    <table style="width:100%; border-collapse:collapse; margin-top:18px;">
+        <thead>
+            <tr style="text-align:left; color:var(--muted); border-bottom:1px solid rgba(255,255,255,0.05);">
+                <th style="padding:12px 0;">Product</th>
+                <th style="padding:12px 0;">Price</th>
+                <th style="padding:12px 0;">Quantity</th>
+                <th style="padding:12px 0;">Total</th>
+                <th style="padding:12px 0;">Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
         {% for item in items %}
-        <tr>
-            <td>{{ item.product.name }}</td>
+            <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
+                <td style="padding:16px 0; font-weight:600;">
+                    <a href="{% url 'product_detail' item.product.slug %}">{{ item.product.name }}</a>
+                </td>
 
-            <td>₦{{ item.product.price }}</td>
+                <td style="padding:16px 0;">
+                    ₦{{ item.product.price }}
+                </td>
 
-            <!-- Quantity Update Form -->
-            <td>
-                <form action="{% url 'update_cart_quantity' item.product.id %}" method="POST" style="display:flex; gap:5px;">
-                    {% csrf_token %}
-                    <input type="number" name="quantity" min="1" value="{{ item.quantity }}" style="width:60px;">
-                    <button type="submit">Update</button>
-                </form>
-            </td>
+                <td style="padding:16px 0;">
+                    <form action="{% url 'update_cart_quantity' item.product.id %}" method="POST" style="display:flex; gap:8px;">
+                        {% csrf_token %}
+                        <input 
+                            type="number" 
+                            name="quantity" 
+                            min="1" 
+                            value="{{ item.quantity }}"
+                            style="
+                                width:70px;
+                                padding:8px;
+                                border-radius:10px;
+                                background:transparent;
+                                border:1px solid rgba(255,255,255,0.06);
+                                color:white;
+                                font-weight:600;
+                            "
+                        >
+                        <button class="btn" style="
+                            border:1px solid rgba(var(--accent-1),0.20);
+                            background:linear-gradient(
+                                90deg,
+                                rgba(var(--accent-1),0.12),
+                                rgba(var(--accent-2),0.12)
+                            );
+                            padding:8px 12px;
+                        ">Update</button>
+                    </form>
+                </td>
 
-            <td>₦{{ item.total_price }}</td>
+                <td style="padding:16px 0; font-weight:700;">₦{{ item.total_price }}</td>
 
-            <!-- Remove Button -->
-            <td>
-                <form action="{% url 'remove_from_cart' item.product.id %}" method="POST">
-                    {% csrf_token %}
-                    <button type="submit" style="color:red;">Remove</button>
-                </form>
-            </td>
-        </tr>
+                <td style="padding:16px 0;">
+                    <form action="{% url 'remove_from_cart' item.product.id %}" method="POST">
+                        {% csrf_token %}
+                        <button class="btn" style="
+                            background:rgba(255,60,60,0.08);
+                            border:1px solid rgba(255,60,60,0.28);
+                            color:#ff4f4f;
+                            padding:8px 12px;
+                            font-weight:700;
+                        ">Remove</button>
+                    </form>
+                </td>
+            </tr>
         {% endfor %}
+        </tbody>
+    </table>
 
-    </tbody>
-</table>
+    <hr style="margin:24px 0; border-color:rgba(255,255,255,0.06);">
 
-<hr>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:22px;">Grand Total: ₦{{ total }}</h3>
 
-<h3>Grand Total: ₦{{ total }}</h3>
+        <a href="{% url 'checkout' %}" class="btn"
+           style="
+                padding:14px 22px;
+                border-radius:12px;
+                font-weight:800;
+                background:linear-gradient(
+                    90deg, 
+                    rgba(var(--accent-1),0.12), 
+                    rgba(var(--accent-3),0.16)
+                );
+                border:1px solid rgba(var(--accent-1),0.18);
+           ">
+            Proceed to Checkout
+        </a>
+    </div>
 
-<div style="margin-top:20px;">
-    <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg">
-        Proceed to Checkout
-    </a>
+    {% else %}
+        <p style="color:var(--muted); font-size:16px;">Your cart is empty.</p>
+
+        <div style="margin-top:20px;">
+            <a href="{% url 'shop' %}" class="btn"
+               style="
+                    padding:12px 18px;
+                    border:1px solid rgba(var(--accent-1),0.18);
+                    background:linear-gradient(
+                        90deg,
+                        rgba(var(--accent-1),0.10),
+                        rgba(var(--accent-2),0.12)
+                    );
+               ">
+                Start Shopping
+            </a>
+        </div>
+    {% endif %}
 </div>
-
-{% else %}
-<p>Your cart is empty.</p>
-{% endif %}
 
 {% endblock %}

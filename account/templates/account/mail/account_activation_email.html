@@ -1,12 +1,67 @@
 {% autoescape off %}
-Hi {{ user.username }},
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Verify Your Email — Cartify</title>
+</head>
 
-Please click the link below to verify your email and activate your account:
+<body style="margin:0;padding:0;background:#0b0f12;font-family:Arial,Helvetica,sans-serif;">
 
-{{ protocol }}://{{ domain }}{% url 'activate' uidb64=uid token=token %}
+  <div style="max-width:520px;margin:40px auto;padding:24px;
+      background:#11161c;border-radius:14px;
+      border:1px solid rgba(255,255,255,0.06);
+      box-shadow:0 8px 30px rgba(2,6,23,0.7);color:#e6eef6;">
 
-If you did not create this account, please ignore this message.
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="
+          width:54px;height:54px;margin:0 auto;border-radius:12px;
+          background:linear-gradient(135deg, rgba(94,113,255,0.25), rgba(162,72,255,0.18));
+          display:flex;justify-content:center;align-items:center;
+          font-size:22px;font-weight:700;
+          color:white;">
+        C
+      </div>
 
-Thanks,
-The Cartify Team
+      <h2 style="margin-top:12px;font-weight:800;">Cartify</h2>
+      <div style="color:#9aa4ad;font-size:13px;margin-top:-4px;">Elevate your everyday</div>
+    </div>
+
+    <p style="font-size:15px;line-height:1.6;">
+      Hi <strong>{{ user.username }}</strong>,
+    </p>
+
+    <p style="font-size:15px;line-height:1.6;color:#9aa4ad;">
+      Thanks for joining Cartify! Please verify your email to activate your account and start shopping.
+    </p>
+
+    <div style="text-align:center;margin:26px 0;">
+      <a href="{{ protocol }}://{{ domain }}{% url 'activate' uidb64=uid token=token %}"
+        style="
+          display:inline-block;padding:12px 20px;border-radius:10px;
+          background:linear-gradient(90deg, rgba(94,113,255,0.2), rgba(162,72,255,0.18));
+          color:white;text-decoration:none;font-weight:700;
+          border:1px solid rgba(94,113,255,0.28);
+        ">
+        Verify Email
+      </a>
+    </div>
+
+    <p style="font-size:13px;line-height:1.6;color:#9aa4ad;">
+      If the button above doesn't work, copy and paste the link below into your browser:
+    </p>
+
+    <p style="font-size:12px;word-break:break-all;color:#6c7783;">
+      {{ protocol }}://{{ domain }}{% url 'activate' uidb64=uid token=token %}
+    </p>
+
+    <p style="margin-top:30px;font-size:13px;color:#9aa4ad;">
+      If you did not create this account, you can safely ignore this email.
+    </p>
+
+    <p style="font-size:13px;margin-top:10px;">— The Cartify Team</p>
+  </div>
+
+</body>
+</html>
 {% endautoescape %}

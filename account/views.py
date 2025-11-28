@@ -10,6 +10,7 @@ from django.views import generic
 from .forms import CustomUserCreationForm
 from .token import account_activation_token
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 
@@ -54,3 +55,14 @@ def activate(request, uidb64, token):
     else:
         messages.error(request, 'Verification link is invalid or expired.')
         return redirect('login')
+
+@login_required
+def profile_view(request):
+    user = request.user
+
+    context = {
+        "username": user.username,
+        "email": user.email,
+    }
+
+    return render(request, "account/profile.html", context)

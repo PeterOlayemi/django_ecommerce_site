@@ -1,35 +1,107 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Your Orders — Cartify{% endblock %}
+
 {% block content %}
 
-<h2>Your Orders</h2>
+<div class="reveal" style="margin-bottom:20px;">
+    <h1 style="margin:0; font-size:32px;">Your Orders</h1>
+    <p style="color:var(--muted); margin-top:6px;">Track your purchases and order history</p>
+</div>
 
 {% if orders %}
-<table class="table">
-    <thead>
-        <tr>
-            <th>Order ID</th>
-            <th>Status</th>
-            <th>Total</th>
-            <th>Date</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for order in orders %}
-        <tr>
-            <td>{{ order.order_id }}</td>
-            <td>{{ order.get_status_display }}</td>
-            <td>₦{{ order.total_amount }}</td>
-            <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
-            <td>
-                <a href="{% url 'order_detail' order.id %}">View</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="order-table-wrapper reveal"
+     style="
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        padding: 20px;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+        overflow-x: auto;
+     ">
+    
+    <table class="table"
+           style="width:100%; border-collapse: collapse; font-size:14px;">
+        <thead>
+            <tr style="background: rgba(255,255,255,0.03);">
+                <th style="padding:12px; text-align:left;">Order ID</th>
+                <th style="padding:12px; text-align:left;">Status</th>
+                <th style="padding:12px; text-align:left;">Total</th>
+                <th style="padding:12px; text-align:left;">Date</th>
+                <th style="padding:12px;"></th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for order in orders %}
+            <tr class="order-row"
+                style="
+                    transition: .3s var(--ease);
+                    border-bottom: 1px solid rgba(255,255,255,0.04);
+                "
+                onmouseover="this.style.background='rgba(255,255,255,0.04)'"
+                onmouseout="this.style.background='transparent'">
+
+                <td style="padding:14px; font-weight:600;">
+                    #{{ order.order_id }}
+                </td>
+
+                <td style="padding:14px; color:var(--muted);">
+                    {{ order.get_status_display }}
+                </td>
+
+                <td style="padding:14px; font-weight:700;">
+                    ₦{{ order.total_amount }}
+                </td>
+
+                <td style="padding:14px; color:var(--muted);">
+                    {{ order.created_at|date:"Y-m-d H:i" }}
+                </td>
+
+                <td style="padding:14px;">
+                    <a href="{% url 'order_detail' order.id %}"
+                       class="btn"
+                       style="
+                            padding:8px 14px;
+                            border-radius:10px;
+                            font-size:13px;
+                            background:linear-gradient(90deg, rgba(var(--accent-1),0.14), rgba(var(--accent-2),0.12));
+                            border:1px solid rgba(var(--accent-1),0.18);
+                            font-weight:700;
+                       ">
+                       View
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
 {% else %}
-<p>You have no orders yet.</p>
+<div class="reveal"
+     style="
+        text-align:center;
+        padding:40px;
+        background:var(--glass);
+        border:1px solid var(--glass-border);
+        border-radius:var(--radius);
+        box-shadow:var(--shadow);
+     ">
+    <h3>No Orders Yet</h3>
+    <p style="color:var(--muted); margin-top:6px;">
+        You haven't placed any orders. Start shopping now.
+    </p>
+
+    <a href="{% url 'shop' %}"
+       class="btn btn-primary"
+       style="margin-top:16px; display:inline-block;">
+       Browse Products
+    </a>
+</div>
 {% endif %}
 
 {% endblock %}

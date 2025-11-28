@@ -1,11 +1,43 @@
 {% extends "base.html" %}
-{% block content %}
-<h3>Are you sure you want to delete your review?</h3>
+{% load static %}
 
-<form method="POST">
-    {% csrf_token %}
-    <button type="submit" class="btn btn-danger">Yes, Delete</button>
-    <a href="{% url 'product_detail' review.product.slug %}">Cancel</a>
-</form>
+{% block title %}Delete Review — Cartify{% endblock %}
+
+{% block content %}
+
+<div class="reveal" style="
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 32px;
+    border-radius: var(--radius);
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow);
+    text-align: center;
+">
+
+    <h2 style="margin-bottom: 14px; font-weight: 800;">Delete Review</h2>
+
+    <p style="color: var(--muted); font-size: 15px; margin-bottom: 26px;">
+        Are you sure you want to permanently delete this review?  
+        <br> <span style="color: rgba(var(--accent-2),1); font-weight:600;">This action cannot be undone.</span>
+    </p>
+
+    <form method="POST" style="margin-top: 20px;">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-primary"
+            style="width: 100%; margin-bottom: 14px; background: rgba(255, 80, 80, 0.15); border:1px solid rgba(255, 80, 80, 0.3);">
+            Yes, Delete Review
+        </button>
+
+        <a href="{% url 'product_detail' review.product.slug %}"
+           class="btn btn-ghost"
+           style="width: 100%; display: inline-block;">
+           Cancel
+        </a>
+    </form>
+
+</div>
 
 {% endblock %}

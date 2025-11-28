@@ -1,53 +1,94 @@
-<!DOCTYPE html>
+{% load static %}
+
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Cartify{% endblock %}</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{% block title %}Cartify — Elevate your everyday{% endblock %}</title>
+
+  <meta name="description" content="Cartify — Premium ecommerce marketplace. Sleek dark theme with neon accents, glassmorphism, and smooth micro-animations." />
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+
+  {% block extra_head %}{% endblock %}
 </head>
+
 <body>
+  <div class="container">
 
     <header>
-        <h1><a href="{% url 'home' %}">Cartify</a></h1>
-        <nav>
-            <a href="{% url 'shop' %}">Shop</a> |
-            <a href="{% url 'cart' %}">Cart</a> |
-            <a href="{% url 'order_list' %}">Orders</a> |
-            {% if user.is_authenticated %}
-                <span>Welcome, {{ user.username }}</span> |
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <input type="submit" value="logout">
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}">Login</a> |
-                <a href="{% url 'signup' %}">Sign Up</a>
-            {% endif %}
-            <form action="{% url 'search' %}" method="GET" style="display:inline;">
-                <input type="text" name="q" placeholder="Search products or categories" required>
-                <button type="submit">Search</button>
+      <nav class="nav reveal">
+        <div class="brand">
+          <div class="logo">C</div>
+          <div>
+            <div style="font-weight:800;font-size:15px">Cartify</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Elevate your everyday</div>
+          </div>
+        </div>
+
+        <div class="hamburger" onclick="toggleMenu()">
+          <div></div><div></div><div></div>
+        </div>
+
+        <div class="nav-links">
+
+          <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}class="btn cta-primary"{% endif %}>Home</a>
+          <a href="{% url 'shop' %}" {% if request.resolver_match.url_name == 'shop' %}class="btn cta-primary"{% endif %}>Shop</a>
+          <a href="{% url 'cart' %}" {% if request.resolver_match.url_name == 'cart' %}class="btn cta-primary"{% endif %}>Cart</a>
+          <a href="{% url 'order_list' %}" {% if request.resolver_match.url_name == 'order_list' %}class="btn cta-primary"{% endif %}>Orders</a>
+
+          {% if user.is_authenticated %}
+            <a href="{% url 'account' %}" {% if request.resolver_match.url_name == 'account' %}class="btn cta-primary"{% endif %}>My Profile</a>
+
+            <form action="{% url 'logout' %}" method="POST" style="display:inline;">
+              {% csrf_token %}
+              <button class="btn" style="background:transparent;border:1px solid rgba(240, 235, 235, 0.05);color:white">Logout</button>
             </form>
-        </nav>
-        <hr>
+          {% else %}
+            <a href="{% url 'login' %}" {% if request.resolver_match.url_name == 'login' %}class="btn cta-primary"{% endif %}>Login</a>
+            <a href="{% url 'signup' %}" {% if request.resolver_match.url_name == 'signup' %}class="btn cta-primary"{% endif %}>Sign Up</a>
+          {% endif %}
+
+          <form action="{% url 'search' %}" method="GET" style="display:flex;gap:6px">
+            <input type="text" name="q" placeholder="Search…" required
+              style="padding:8px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:white;">
+            <button class="btn" style="border:1px solid rgba(255,255,255,0.06)">Go</button>
+          </form>
+
+        </div>
+      </nav>
     </header>
 
     {% if messages %}
-        <ul>
-            {% for message in messages %}
-                <li>{{ message }}</li>
-            {% endfor %}
-        </ul>
+    <ul class="messages">
+    {% for message in messages %}
+        <li class="message {{ message.tags }}">{{ message }}</li>
+    {% endfor %}
+    </ul>
     {% endif %}
 
-    <main>
+    <main style="margin-top:40px;">
         {% block content %}
+        
         {% endblock %}
     </main>
 
-    <footer>
-        <hr>
-        <p>&copy; {{ year|default:2025 }} Cartify</p>
+    <footer style="margin-top:48px;padding:28px 0;color:var(--muted)">
+      <div class="footer-grid">
+        <div>
+          <div style="font-weight:800">Cartify</div>
+          <div style="color:var(--muted);margin-top:6px">Premium marketplace • Ships worldwide</div>
+        </div>
+        <div style="text-align:right">
+          <div>&copy; {{ year|default:2025 }} Cartify</div>
+        </div>
+      </div>
     </footer>
 
+  </div>
+
+  <script src="{% static 'js/main.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

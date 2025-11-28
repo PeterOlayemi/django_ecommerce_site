@@ -1,14 +1,59 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Checkout — Cartify{% endblock %}
 
 {% block content %}
-<h2>Checkout</h2>
 
-<p>Amount: ₦{{ total }}</p>
+<div class="reveal" style="
+    max-width:600px;
+    margin:0 auto;
+    background:var(--glass);
+    padding:28px;
+    border-radius:var(--radius);
+    backdrop-filter:blur(8px);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--shadow);
+">
 
-<form id="paymentForm">
-    <script src="https://js.paystack.co/v1/inline.js"></script>
-    <button type="button" onclick="payWithPaystack()">Pay Now</button>
-</form>
+    <h2 style="margin-top:0;font-weight:800;font-size:28px;">Checkout</h2>
+
+    <p style="color:var(--muted);font-size:14px;margin-bottom:6px;">Total Amount</p>
+    <div style="
+        font-size:32px;
+        font-weight:800;
+        margin-bottom:20px;
+        background:linear-gradient(90deg, rgba(var(--accent-1),0.3), rgba(var(--accent-2),0.3));
+        -webkit-background-clip:text;
+        -webkit-text-fill-color:transparent;">
+        ₦{{ total|floatformat:0 }}
+    </div>
+
+    <div style="
+        background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+        border:1px solid rgba(255,255,255,0.04);
+        padding:16px;
+        border-radius:12px;
+        margin-bottom:22px;
+    ">
+        <h4 style="margin:0 0 10px 0;font-weight:700;">Billing Email</h4>
+        <p style="margin:0;color:var(--muted);font-size:14px;">
+            {{ user.email }}
+        </p>
+    </div>
+
+    <form id="paymentForm">
+        <script src="https://js.paystack.co/v1/inline.js"></script>
+
+        <button type="button" onclick="payWithPaystack()"
+            class="btn btn-primary"
+            style="width:100%;padding:14px;font-size:16px;">
+            Pay Securely with Paystack
+        </button>
+    </form>
+
+</div>
+
 
 <script>
 function payWithPaystack() {

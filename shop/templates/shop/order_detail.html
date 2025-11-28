@@ -1,57 +1,100 @@
 {% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order Details — Cartify{% endblock %}
+
 {% block content %}
 
-<h2>Order Details</h2>
+<div class="reveal" style="
+    padding:24px;
+    border-radius: var(--radius);
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow);
+">
 
-<p><strong>Order ID:</strong> {{ order.order_id }}</p>
-<p><strong>Status:</strong> {{ order.get_status_display }}</p>
-<p><strong>Placed On:</strong> {{ order.created_at|date:"Y-m-d H:i" }}</p>
-<p><strong>Total Amount:</strong> ₦{{ order.total_amount }}</p>
+    <h2 style="margin-top:0;font-size:28px;font-weight:800;">Order Details</h2>
 
-<p>
-    <a href="{% url 'download_receipt' order.id %}" class="btn btn-primary">
-        Download Receipt (PDF)
-    </a>
-</p>
+    <div style="margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+        
+        <div style="padding:18px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-border)">
+            <p><strong>Order ID:</strong> {{ order.order_id }}</p>
+            <p><strong>Status:</strong> 
+                <span style="color:var(--accent-3);font-weight:700">
+                    {{ order.get_status_display }}
+                </span>
+            </p>
+            <p><strong>Placed On:</strong> {{ order.created_at|date:"Y-m-d H:i" }}</p>
+            <p><strong>Total Amount:</strong> ₦{{ order.total_amount|floatformat:2 }}</p>
+            {% if order.status != 'pending' %}
+              <a href="{% url 'download_receipt' order.id %}" 
+                class="btn btn-primary" 
+                style="margin-top:12px;display:inline-block;">
+                Download Receipt (PDF)
+              </a>
+            {% else %}
+              <a href="{% url 'payment' order.id %}"
+                class="btn btn-primary" 
+                style="margin-top:12px;display:inline-block;">
+                Pay Now
+              </a>
+            {% endif %}
+        </div>
 
-<h3>Shipping Address</h3>
-<p>
-    {{ order.street }}<br>
-    {{ order.city }}, {{ order.state }}<br>
-    {{ order.country }}<br>
-    <strong>Phone:</strong> {{ order.phone }}
-</p>
+        <div style="padding:18px;border-radius:12px;background:var(--glass);border:1px solid var(--glass-border)">
+            <h3 style="margin-top:0;font-size:18px;">Shipping Address</h3>
+            <p>{{ order.street }}<br>
+               {{ order.city }}, {{ order.state }}<br>
+               {{ order.country }}</p>
+            <p><strong>Phone:</strong> {{ order.phone }}</p>
+        </div>
 
-<hr>
+    </div>
 
-<h3>Items</h3>
+    <hr style="border-color:rgba(255,255,255,0.05);margin:30px 0">
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Product</th>
-            <th>Price</th>
-            <th>Qty</th>
-            <th>Total</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+    <h3 style="margin-bottom:14px;font-size:22px;">Items</h3>
 
-    <tbody>
-        {% for item in items %}
-        <tr>
-            <td>{{ item.product.name }}</td>
-            <td>₦{{ item.price }}</td>
-            <td>{{ item.quantity }}</td>
-            <td>₦{{ item.total }}</td>
-            <td>
-                <a href="{% url 'add_review' item.product.id %}" class="btn btn-primary">
-                    Add Review
+    <div style="overflow-x:auto;">
+      <table class="table" style="
+          width:100%;
+          border-collapse: collapse;
+          background: var(--glass);
+          border:1px solid var(--glass-border);
+          border-radius:12px;
+          overflow:hidden;
+      ">
+        <thead style="background:rgba(255,255,255,0.03);color:var(--muted);">
+          <tr>
+            <th style="padding:12px;text-align:left;">Product</th>
+            <th style="padding:12px;text-align:left;">Price</th>
+            <th style="padding:12px;text-align:left;">Qty</th>
+            <th style="padding:12px;text-align:left;">Total</th>
+            <th style="padding:12px;text-align:left;">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for item in items %}
+          <tr style="border-top:1px solid rgba(255,255,255,0.05)">
+            <td style="padding:12px;"><a href="{% url 'product_detail' item.product.slug %}">{{ item.product.name }}</a></td>
+            <td style="padding:12px;">₦{{ item.price }}</td>
+            <td style="padding:12px;">{{ item.quantity }}</td>
+            <td style="padding:12px;">₦{{ item.total }}</td>
+            <td style="padding:12px;">
+              {% if order.status != 'pending' %}
+                <a href="{% url 'add_review' item.product.id %}" class="btn btn-primary" style="padding:6px 12px;font-size:13px;">
+                  Add Review
                 </a>
+              {% endif %}
             </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+</div>
 
 {% endblock %}

@@ -146,7 +146,8 @@ def cart_view(request):
 def add_to_cart_view(request, product_id):
     quantity = int(request.POST.get('quantity', 1))
     add_to_cart(request, product_id, quantity)
-    return redirect('shop')
+    product = Product.objects.get(id=product_id)
+    return redirect('product_detail', slug=product.slug)
 
 def update_cart_quantity(request, product_id):
     quantity = int(request.POST.get("quantity", 1))

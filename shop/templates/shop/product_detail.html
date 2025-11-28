@@ -1,57 +1,122 @@
-{% extends 'base.html' %}
-
+{% extends "base.html" %}
 {% load static %}
+{% load custom_tags %}
+
+{% block title %}{{ product.name }} — Cartify{% endblock %}
 
 {% block content %}
-<h2>{{ product.name }}</h2>
-Category: 
-{% for cat in product.category.all %}
-    <a href="{% url 'shop_by_category' cat.slug %}">
-        {{ cat.name }},
-    </a>
-{% endfor %}
 
-<form action="{% url 'add_to_cart' product.id %}" method="POST">
-    {% csrf_token %}
-    <input type="number" name="quantity" value="1" min="1" required>
-    <button type="submit">Add to Cart</button>
-</form>
+<div class="reveal" style="display:grid;grid-template-columns:1fr 420px;gap:40px;align-items:start;">
 
-{% if product.image %}
-    <img src="{{ product.image.url }}" alt="{{ product.name }}" width="300">
-{% else %}
-    <img src="{% static 'images/no-image.png' %}" alt="No Image" width="300">
-{% endif %}
-
-<p>{{ product.description }}</p>
-<p>Price: ₦{{ product.price }}</p>
-{% if product.stock > 0 %}
-    <p>Units Available: {{ product.stock }}</p>
-{% else %}
-    <p style="color:red;">Out of Stock</p>
-{% endif %}
-<p>Average Rating: {{ product.rating }} / 5</p>
-
-<hr>
-
-<h3>Customer Reviews ({{ review_count }})</h3>
-
-{% for r in reviews %}
-    <div>
-        <strong>{{ r.user.username }}</strong> — {{ r.rating }}★  
-        <p>{{ r.review }}</p>
-        {% if request.user == r.user %}
-            <a href="{% url 'update_review' r.id %}" class="btn btn-primary">
-                Edit Review
-            </a> \
-            <a href="{% url 'delete_review' r.id %}" class="btn btn-primary">
-                Delete Review
-            </a>
+    <div class="neon" 
+         style="border-radius:20px;overflow:hidden;background:var(--glass);
+                border:1px solid var(--glass-border);box-shadow:var(--shadow);padding:12px;">
+        
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                 style="width:100%;border-radius:16px;">
+        {% else %}
+            <img src="{% static 'images/no-image.png' %}" alt="No Image" 
+                 style="width:100%;border-radius:16px;">
         {% endif %}
     </div>
-    <hr>
-{% empty %}
-    <p>No reviews yet.</p>
-{% endfor %}
+
+
+    <div>
+
+        <span class="eyebrow">Category:</span>
+        <div style="margin-top:4px;">
+            {% for cat in product.category.all %}
+                <a href="{% url 'shop_by_category' cat.slug %}"
+                   style="color:rgba(var(--accent-1),1);font-weight:700;margin-right:6px;">
+                   {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
+
+        <h1 style="margin:14px 0 6px 0;">{{ product.name }}</h1>
+
+        <div style="font-size:18px;font-weight:800;margin-bottom:4px">
+            ₦{{ product.price }}
+        </div>
+
+        {% if product.stock > 0 %}
+            <div style="color:var(--muted);font-size:14px;margin-bottom:14px;">
+                In stock — {{ product.stock }} units available
+            </div>
+        {% else %}
+            <div style="color:#ff5050;font-size:14px;margin-bottom:14px;">
+                Out of stock
+            </div>
+        {% endif %}
+
+        {% if product.stock > 0 %}
+        <form action="{% url 'add_to_cart' product.id %}" method="POST"
+              style="display:flex;gap:10px;margin:18px 0;">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" required
+                   style="flex:0 0 80px;padding:10px;border-radius:12px;
+                          background:transparent;border:1px solid rgba(255,255,255,0.08);
+                          color:white;font-weight:700;">
+            <button class="btn btn-primary" style="flex:1; color:white">Add to Cart</button>
+        </form>
+        {% endif %}
+
+        <div style="margin-top:10px;font-weight:700;">
+            Average Rating:
+            <span style="color:rgba(var(--accent-3),1);">
+                {{ product.rating|star_rating }}
+            </span>
+        </div>
+
+        <div style="margin-top:20px;color:var(--muted);line-height:1.6;">
+            {{ product.description }}
+        </div>
+
+    </div>
+</div>
+
+
+<section style="margin-top:60px;" class="reveal">
+
+    <h2 style="margin-bottom:10px;">Customer Reviews ({{ review_count }})</h2>
+
+    {% for r in reviews %}
+        <div style="padding:18px;margin:16px 0;border-radius:14px;
+                    background:var(--glass);backdrop-filter:blur(6px);
+                    border:1px solid var(--glass-border);box-shadow:var(--shadow);">
+
+            <div style="font-weight:700;">{{ r.user.username }}</div>
+
+            <div style="color:rgba(var(--accent-3),1);font-weight:700;">
+                {{ r.rating|star_rating }}
+            </div>
+
+            <p style="margin-top:8px;color:var(--muted);line-height:1.6;">
+                {{ r.review }}
+            </p>
+
+            {% if request.user == r.user %}
+                <div style="margin-top:12px;display:flex;gap:10px;">
+                    
+                    <a href="{% url 'update_review' r.id %}" 
+                       class="btn btn-primary" style="padding:8px 14px;">
+                        Edit Review
+                    </a>
+
+                    <a href="{% url 'delete_review' r.id %}" 
+                       class="btn btn-ghost" style="padding:8px 14px;">
+                        Delete Review
+                    </a>
+
+                </div>
+            {% endif %}
+        </div>
+
+    {% empty %}
+        <p style="color:var(--muted);">No reviews yet.</p>
+    {% endfor %}
+
+</section>
 
 {% endblock %}

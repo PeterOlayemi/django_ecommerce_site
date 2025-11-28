@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile — Cartify{% endblock %}
+
+{% block content %}
+<section class="container reveal" style="max-width:650px; margin:auto; padding:40px 20px;">
+
+  <div class="hero-art neon" 
+       style="padding:32px; border-radius:22px; 
+              background:var(--glass); 
+              box-shadow:var(--shadow); 
+              border:1px solid var(--glass-border); 
+              backdrop-filter:blur(var(--glass-blur)); 
+              text-align:center;">
+
+    <div style="margin-bottom:24px;">
+      <div class="profile-avatar neon"
+           style="width:120px; height:120px; 
+                  border-radius:50%; 
+                  margin:auto; 
+                  overflow:hidden; 
+                  border:3px solid var(--neon); 
+                  box-shadow:0 0 15px var(--neon); 
+                  transition:transform .3s ease;">
+        <img src="{% static 'images/default-avatar.png' %}" 
+             alt="Profile Photo"
+             style="width:100%; height:100%; object-fit:cover;">
+      </div>
+    </div>
+
+    <h2 style="font-weight:800; margin-bottom:12px; font-size:28px; color:#fff;">
+      {{ user.first_name }} {{ user.last_name }}
+    </h2>
+
+    <p style="font-weight:600; color:var(--muted);">
+      <strong>Username:</strong> {{ username }}
+    </p>
+
+    <p style="font-weight:600; margin-bottom:20px; color:var(--muted);">
+      <strong>Email:</strong> {{ email }}
+    </p>
+
+    <div style="margin-top:24px; display:flex; justify-content:center; gap:16px; flex-wrap:wrap;">
+      <a href="{% url 'password_change' %}" class="btn btn-primary">Change Password</a>
+      <a href="{% url 'home' %}" class="btn btn-ghost">Back to Home</a>
+    </div>
+  </div>
+
+</section>
+
+{% endblock %}

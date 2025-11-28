@@ -13,9 +13,6 @@ class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         fake = Faker()
 
-        # -----------------------
-        # 1️⃣ CREATE MANY CATEGORIES
-        # -----------------------
         category_names = [
             "Electronics", "Fashion", "Home Appliances", "Beauty",
             "Sports", "Groceries", "Toys", "Books",
@@ -30,10 +27,13 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(f"Created {len(categories)} categories"))
 
-        # -----------------------
-        # 2️⃣ CREATE PRODUCTS
-        # -----------------------
-        NUM_PRODUCTS = 200  # Change this to 1000+ if needed
+        IMAGE_URLS = [
+            "https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1200&auto=format&fit=crop&s=placeholder",
+            "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1200&auto=format&fit=crop&s=placeholder",
+            "https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=1200&auto=format&fit=crop&s=placeholder",
+        ]
+
+        NUM_PRODUCTS = 50
 
         for _ in range(NUM_PRODUCTS):
             name = fake.sentence(nb_words=3)
@@ -43,17 +43,11 @@ class Command(BaseCommand):
                 description=fake.paragraph(nb_sentences=4),
                 price=round(random.uniform(2000, 150000), 2),
                 stock=random.randint(10, 200),
-                is_available=True,
             )
 
-            # 2 to 4 random categories
             product.category.set(random.sample(categories, random.randint(1, 3)))
 
-            # -----------------------
-            # 3️⃣ FETCH REAL PRODUCT IMAGE
-            # -----------------------
-            # Using Unsplash (always accessible)
-            image_url = f"https://source.unsplash.com/600x600/?product,shop,item,{random.choice(category_names)}"
+            image_url = random.choice(IMAGE_URLS)
 
             try:
                 response = requests.get(image_url)
@@ -67,4 +61,4 @@ class Command(BaseCommand):
             except Exception as e:
                 self.stdout.write(self.style.WARNING(f"Image error: {e}"))
 
-        self.stdout.write(self.style.SUCCESS(f"Successfully seeded {NUM_PRODUCTS} products with images"))
+        self.stdout.write(self.style.SUCCESS(f"Successfully seeded {NUM_PRODUCTS} products with real images!"))

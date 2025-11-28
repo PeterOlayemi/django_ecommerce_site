@@ -1,69 +1,102 @@
 {% extends 'base.html' %}
-
 {% load static %}
+{% load custom_tags %}
+
+{% block title %}Shop — Cartify{% endblock %}
 
 {% block content %}
+<div class="container">
 
-<h2>Shop</h2>
+  <h2 class="reveal" style="margin-bottom:20px;">Shop</h2>
+    <div class="categories-list reveal" 
+        style="margin-bottom:36px; padding:0;">
 
-<!-- Category List -->
-<ul>
-    {% for cat in categories %}
-        <li>
-            <a href="{% url 'shop_by_category' cat.slug %}">
-                {{ cat.name }}
-            </a>
-        </li>
-    {% endfor %}
-</ul>
+        <h3 style="
+            margin:0 0 12px; 
+            font-weight:700; 
+            color:var(--muted);
+            font-size:14px;
+            letter-spacing:0.5px;
+        ">
+            Categories
+        </h3>
 
-<!-- Product List -->
-<div class="products">
+        <ul style="
+            list-style:none; 
+            padding:0; 
+            margin:0;
+            display:flex; 
+            flex-wrap:wrap; 
+            gap:14px;
+        ">
+            {% for cat in categories %}
+                <li>
+                    <a href="{% url 'shop_by_category' cat.slug %}" 
+                    style="
+                            padding:8px 14px;
+                            border-radius:10px;
+                            background:rgba(255,255,255,0.03);
+                            border:1px solid rgba(255,255,255,0.05);
+                            font-weight:600;
+                            font-size:13px;
+                            display:inline-block;
+                            transition:0.25s var(--ease);
+                    "
+                    class="neon">
+                    {{ cat.name }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
 
-    {% for product in products %}
-        <div class="product-card">
-            <a href="{% url 'product_detail' product.slug %}">
-                <!-- Product Image -->
-                {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.name }}" width="200">
-                {% else %}
-                    <img src="{% static 'images/no-image.png' %}" alt="No Image" width="200">
-                {% endif %}
+    </div>
+    <h2 class="reveal" style="
+        margin-bottom:20px;
+        font-weight:700;
+        font-size:22px;
+    ">
+        Products{% if selected_category %} in {{ selected_category.name }}{% endif %}
+    </h2>
+    <div class="trending reveal">
+        <div class="product-grid" style="
+            display:grid; 
+            grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); 
+            gap:16px;
+        ">
+            {% for product in products %}
+                <div class="product neon" style="display:flex; flex-direction:column;">
+                    <a href="{% url 'product_detail' product.slug %}">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width:100%; border-radius:12px;">
+                        {% else %}
+                            <img src="{% static 'images/no-image.png' %}" alt="No Image" style="width:100%; border-radius:12px;">
+                        {% endif %}
+                        <div style="margin-top:6px;font-weight:700">{{ product.name }}</div>
+                        <div class="meta" style="display:flex; justify-content:space-between; margin-top:4px;">
+                            <div class="price">₦{{ product.price }}</div>
+                            <div class="rating">{{ product.rating|star_rating }}</div>
+                        </div>
+                    </a>
 
-                <!-- Product Info -->
-                <h3>{{ product.name }}</h3>
-                <p>₦{{ product.price }}</p>
-                <p>Rating: {{ product.rating }} ★</p>
-            </a>
-
-            <!-- Add to Cart Form -->
-            <form action="{% url 'add_to_cart' product.id %}" method="POST">
-                {% csrf_token %}
-                <input 
-                    type="number" 
-                    name="quantity" 
-                    value="1" 
-                    min="1" 
-                    required
-                >
-                <button type="submit">Add to Cart</button>
-            </form>
-
+                    <form action="{% url 'add_to_cart' product.id %}" method="POST" style="margin-top:6px; display:flex; gap:6px; align-items:center;">
+                        {% csrf_token %}
+                        <input type="number" name="quantity" value="1" min="1" style="width:60px;padding:6px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:white;" required>
+                        <button type="submit" class="btn btn-primary" style="flex:1;">Add to Cart</button>
+                    </form>
+                </div>
+            {% endfor %}
         </div>
-    {% endfor %}
+    </div>
 
-</div>
-
-<!-- Pagination -->
-<div class="pagination">
+  <div class="pagination reveal" style="margin-top:28px; display:flex; justify-content:center; gap:12px; align-items:center;">
     {% if products.has_previous %}
-        <a href="?page={{ products.previous_page_number }}">Prev</a>
+      <a href="?page={{ products.previous_page_number }}" class="btn btn-ghost">Prev</a>
     {% endif %}
-
-    <span>Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
-
+    <span style="color:var(--muted); font-weight:600;">Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
     {% if products.has_next %}
-        <a href="?page={{ products.next_page_number }}">Next</a>
+      <a href="?page={{ products.next_page_number }}" class="btn btn-ghost">Next</a>
     {% endif %}
+  </div>
+
 </div>
 {% endblock %}

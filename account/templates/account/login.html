@@ -1,14 +1,65 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Log In{% endblock %}
+{% block title %}Login — Cartify{% endblock %}
 
 {% block content %}
 
-<h2>Login</h2>
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Login</button>
-</form>
-<a href="{% url 'password_reset' %}">Forgot Password?</a>
+<div class="container">
+
+  <div class="reveal"
+       style="max-width:420px;margin:0 auto;padding:32px;
+              background:var(--glass);
+              border:1px solid var(--glass-border);
+              border-radius:var(--radius);
+              box-shadow:var(--shadow);
+              backdrop-filter:blur(10px);">
+
+      <h2 style="margin-top:0;text-align:center;font-weight:800">
+        Welcome Back
+      </h2>
+
+      <p style="color:var(--muted);text-align:center;margin-bottom:24px">
+        Log in to continue shopping smart.
+      </p>
+
+      <form method="post" class="reveal">
+        {% csrf_token %}
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          {{ form.non_field_errors }}
+
+          {% for field in form %}
+            <div>
+              <label style="font-weight:600">{{ field.label }}</label>
+              {{ field }}
+              <div style="color:#ff6b6b;font-size:12px;margin-top:4px;">
+                {{ field.errors }}
+              </div>
+            </div>
+          {% endfor %}
+
+          <button type="submit" class="btn btn-primary"
+            style="width:100%;margin-top:10px;">
+            Login
+          </button>
+        </div>
+      </form>
+
+      <div style="margin-top:18px;text-align:center;">
+        <a href="{% url 'password_reset' %}"
+           style="color:rgb(var(--accent-1));font-weight:600;">
+            Forgot Password?
+        </a>
+      </div>
+
+      <div style="margin-top:10px;text-align:center;color:var(--muted);font-size:14px;">
+        Don’t have an account?
+        <a href="{% url 'signup' %}" style="color:rgb(var(--accent-2))">Sign Up</a>
+      </div>
+
+  </div>
+
+</div>
+
 {% endblock %}
